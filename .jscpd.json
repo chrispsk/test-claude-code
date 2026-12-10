@@ -1,0 +1,18 @@
+{
+  "threshold": 5,
+  "minLines": 10,
+  "minTokens": 50,
+  "format": ["python", "javascript", "typescript", "jsx", "tsx"],
+  "reporters": ["console", "markdown", "json"],
+  "output": "reports/jscpd",
+  "ignore": [
+    "**/tests/**",
+    "**/migrations/**",
+    "**/.venv/**",
+    "**/node_modules/**",
+    "**/reports/**",
+    "**/.git/**"
+  ],
+  "gitignore": true,
+  "absolute": false
+}

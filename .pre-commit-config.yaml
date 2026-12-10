@@ -1,0 +1,39 @@
+# Fast local feedback. CI runs `pre-commit run --all-files` with the same config,
+# so the rules live in one place. Local hooks can be skipped; CI cannot.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6  # keep in step with the ruff pin in pyproject.toml
+    hooks:
+      - id: ruff
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: detect-private-key
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+
+  - repo: local
+    hooks:
+      - id: import-linter
+        name: import-linter
+        entry: lint-imports
+        language: system
+        pass_filenames: false
+        types: [python]
+      - id: pyright
+        name: pyright (strict)
+        entry: pyright
+        language: system
+        pass_filenames: false
+        types: [python]
+      - id: check-topology
+        name: repository topology
+        entry: python scripts/check_topology.py
+        language: system
+        pass_filenames: false
+        always_run: true

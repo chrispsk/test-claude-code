@@ -1,0 +1,52 @@
+# Mandatory checks. Turn on branch protection for `main` and mark the `checks`
+# job as required, so a pull request cannot merge until it passes.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # repo_health.py diffs against the base branch
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: ".python-version"
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install
+        run: pip install -e ".[dev]"
+
+      - name: Lint, imports, types (pre-commit, same rules as local)
+        run: pre-commit run --all-files --show-diff-on-failure
+
+      - name: Repository topology
+        run: python scripts/check_topology.py
+
+      - name: Tests
+        run: pytest
+
+      - name: Duplication (jscpd, fails above the threshold in .jscpd.json)
+        run: npx --yes jscpd@5.4.3 .
+
+      - name: Repository health (warnings only, never fails)
+        if: always()
+        run: python scripts/repo_health.py

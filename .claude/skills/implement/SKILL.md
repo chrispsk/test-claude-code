@@ -1,17 +1,19 @@
 ---
 name: implement
-description: "Implement a piece of work based on a spec or set of tickets."
-disable-model-invocation: true
+description: Carry out one defined ticket or change with tests, checks and an atomic commit. Use when the work is specified; not for exploring or designing.
 ---
 
-Implement the work described by the user in the spec or tickets.
+# Implement
 
-If the user passes a ticket reference, fetch it from the issue tracker and state its title before starting. If the reference is ambiguous, ask.
+For each ticket, in dependency order:
 
-Call the Skill tool with "tdd" where possible, at pre-agreed seams.
+1. Re-read the ticket and the spec statements it covers. If anything is unclear, stop and ask.
+2. Check `docs/reuse-catalogue.md` and grep for existing code you can reuse.
+3. Follow the `tdd` skill: failing test first, then the smallest code that passes.
+4. Run `pre-commit run --all-files` and `pytest`. Fix code until green. Never loosen a rule.
+5. If the same fix fails twice, stop and switch to `diagnosing-bugs`.
+6. Add new reusable helpers to `docs/reuse-catalogue.md`.
+7. Commit just this ticket: `type(scope): summary [T<n>]`.
 
-Run typechecking regularly, single test files regularly, and the full test suite once at the end.
-
-Once done, call the Skill tool with "code-review" to review the work.
-
-Commit your work to the current branch.
+When all tickets are done, ask the `code-reviewer` agent for an independent review, address its
+findings, and summarise what changed and how it was verified.
